@@ -1,0 +1,11 @@
+{
+  "instance": "mastodon.social",
+  "hashtags": [
+    "ai"
+  ],
+  "accounts": [
+    "Mastodon@mastodon.social"
+  ],
+  "maxItemsPerSource": 50,
+  "maxResults": 100
+}
