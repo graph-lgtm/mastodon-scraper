@@ -1,0 +1,92 @@
+# Mastodon Scraper: Hashtags, Accounts & Timelines
+
+This Mastodon scraper collects public posts and accounts from any Mastodon server through its public API, without an account or access token. In one run it can read hashtag feeds, the posts of accounts on any server, follower and following lists, the local, federated or remote public timeline, trending hashtags, posts or links, and account search results. It is built for social listening across the Fediverse.
+
+A post row has text and HTML, language, visibility, content warning, engagement counts, author details, boost and reply information, tags, mentions, media, link card, poll, the server and input it came from and a `scrapedAt` timestamp. Account rows carry the bio, counts and verified profile fields; trend rows carry usage numbers. Download JSON, CSV or Excel, or read the dataset through the Apify API.
+
+**Where it runs:** [https://apify.com/graphphd/mastodon-scraper](https://apify.com/graphphd/mastodon-scraper) on the Apify platform. **Price:** $1 per 1,000 posts, plus $0.001 per run; the same on every Apify plan, and the free plan's monthly credit is enough for a first run. You pay for rows saved to the dataset, nothing else.
+
+This repository holds ready-to-run examples for calling the Actor from Python, Node.js, curl and a schedule, plus example inputs and a redacted sample of the output. The Actor's own documentation (every field, FAQ, limits) is on the Store page.
+
+## Quick start
+
+1. Create a free Apify account and copy the API token from **Settings → API & Integrations**.
+2. Put the token in the `APIFY_TOKEN` environment variable.
+3. Run one of the examples. Each one reads [`input.example.json`](input.example.json), starts the Actor, waits for it to finish and prints the first rows.
+
+**Python**
+
+```bash
+pip install apify-client
+python examples/run.py
+```
+
+**Node.js**
+
+```bash
+cd examples && npm install
+node run.mjs
+```
+
+**curl** (one call that runs the Actor and returns the dataset as CSV):
+
+```bash
+bash examples/run.sh
+```
+
+No code: open the [Store page](https://apify.com/graphphd/mastodon-scraper), paste the same input into the form and press **Start**. The results appear under **Storage → Dataset**, downloadable as JSON, CSV or Excel.
+
+## Example input
+
+```json
+{
+  "instance": "mastodon.social",
+  "hashtags": [
+    "ai"
+  ],
+  "accounts": [
+    "Mastodon@mastodon.social"
+  ],
+  "maxItemsPerSource": 50,
+  "maxResults": 100
+}
+```
+
+### Input fields
+
+| Field | Type | Default | What it does |
+|---|---|---|---|
+| `instance` | string | `"mastodon.social"` | Server used for hashtags, public timeline, trends and account search. |
+| `hashtags` | list | prefilled: `["ai"]` | Hashtags without the # sign. |
+| `accounts` | list | prefilled: `["Mastodon@mastodon.social"]` | user@instance, @user@instance or profile URLs. |
+| `accountMode` | choice | `"statuses"` | What to collect for each account: its posts, the profile only, its followers or who it follows. |
+| `publicTimeline` | choice | `"none"` | Also read the instance's public timeline: local, federated or remote posts. |
+| `trending` | choice | `"none"` | Also save what is trending on the instance: tags, posts or links. |
+| `searchAccounts` | list |  | Find accounts by name or keyword. |
+| `includeReplies` | boolean | `false` | Include replies, not only original posts. |
+| `includeBoosts` | boolean | `false` | Include boosts (reposts) of other accounts' posts. |
+| `since` | string |  | Only items published on or after this date (YYYY-MM-DD). |
+| `maxItemsPerSource` | integer | `200` | Cap per profile, query or hashtag. |
+| `maxResults` | integer | `1000` | Stop after saving this many rows in total. You pay per row saved. |
+
+`proxyConfiguration` (Apify Proxy settings) is also accepted; the Store page says when it helps.
+
+## Output
+
+One row per post. Fields in the sample: `accountAcct`, `accountBot`, `accountDisplayName`, `accountFollowers`, `accountUrl`, `accountUsername`, `card`, `contentHtml`, `createdAt`, `editedAt`, `favouritesCount`, `id`, `inReplyToAccountId`, `inReplyToId`, `instance`, `isReblog`, `language`, `media`, `mentions`, `poll`, `rebloggedBy`, `reblogsCount`, `repliesCount`, `sensitive`, `source`, `sourceType`, `spoilerText`, `tags`, `text`, `url`, `visibility`.
+
+[`output.sample.json`](output.sample.json) holds a few real rows from a recent run, with personal fields blanked and long texts shortened.
+
+## Run it on a schedule
+
+In Apify Console open the Actor, choose **Schedules**, pick the interval and save the input. Add a webhook or an integration (Slack, email, Google Sheets, Make, Zapier, n8n) under **Integrations** to get the new rows where you work. The [Apify integrations docs](https://docs.apify.com/platform/integrations) list the options.
+
+## Notes
+
+- Source: the public API of the Mastodon server you choose. Use the data in line with the source's terms and the law that applies to you.
+- Questions and problems: open an issue in this repository or use the **Issues** tab on the Store page.
+- More Actors by the same author: [github.com/graph-lgtm](https://github.com/graph-lgtm) and [apify.com/graphphd](https://apify.com/graphphd).
+
+## License
+
+The examples in this repository are MIT licensed. The Actor itself runs on Apify and is not part of this repository.
